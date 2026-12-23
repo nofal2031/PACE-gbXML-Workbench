@@ -21,6 +21,7 @@ HEAL.defaults = {
   stripConstructions: true,      // R8  HAP owns constructions/materials/types
   stripSpaceLoads: true,         // R9  HAP owns internal loads
   stripMetadata: true,           // R10 DocumentHistory/Program/Person info
+  slimToRectangular: true,       // R11 HAP-essential: keep RectangularGeometry, drop heavy PlanarGeometry polyloops
 
   setVersion: "0.37"
 };
@@ -195,6 +196,34 @@ HEAL.run = function(doc, opts){
   if (o.stripMetadata){
     const n = _removeAll(["DocumentHistory","ProgramInfo","PersonInfo","CompanyName","ProductName","Version","CreatedBy"]);
     log(`[R10] StripMetadata: removed ${n} metadata element(s)`);
+  }
+  // R11 Slim surfaces/openings to RectangularGeometry (HAP-essential geometry).
+  // HAP builds the space from Azimuth/Tilt/Height/Width + insertion point. The heavy
+  // PlanarGeometry polyloops (up to 88 pts here) are what blow HAP's 32-bit memory.
+  // We only drop PlanarGeometry when a valid RectangularGeometry exists (no data loss to HAP).
+  if (o.slimToRectangular){
+    let slimmedS=0, slimmedO=0, keptNoRect=0;
+    const hasValidRect = (el) => {
+      const rg = HEAL._child(el,"RectangularGeometry"); if (!rg) return false;
+      // require at least a Height+Width OR a PolyLoop inside the rect geom + an Azimuth/Tilt
+      const h = HEAL._child(rg,"Height"), w = HEAL._child(rg,"Width");
+      const az = HEAL._child(rg,"Azimuth"), tl = HEAL._child(rg,"Tilt");
+      return !!((h && w) || HEAL._child(rg,"PolyLoop")) && !!(az || tl || HEAL._child(rg,"CartesianPoint"));
+    };
+    ["Surface","Opening"].forEach(tag => {
+      HEAL._els(doc, tag).forEach(el => {
+        const pg = HEAL._child(el,"PlanarGeometry");
+        if (!pg) return;
+        if (hasValidRect(el)){
+          el.removeChild(pg);
+          if (tag==="Surface") slimmedS++; else slimmedO++;
+        } else {
+          keptNoRect++;   // leave planar; HAP needs some geometry
+        }
+      });
+    });
+    log(`[R11] SlimToRectangular: dropped PlanarGeometry on ${slimmedS} surfaces + ${slimmedO} openings (kept RectangularGeometry); ${keptNoRect} kept planar (no valid rect)`);
+    if (keptNoRect>0) flags.push({rule:"R11", severity:"info", msg:`${keptNoRect} element(s) had no RectangularGeometry; left their PlanarGeometry intact.`});
   }
 
   // version tag

@@ -27,6 +27,7 @@
       <label class="chk"><input type="checkbox" id="optLevels" checked> Fix Space storey refs (R-LEVEL)</label>
       <label class="chk"><input type="checkbox" id="optDoors" checked> Flag doors for anchoring (R-DOOR)</label>
       <label class="chk"><input type="checkbox" id="optHapStrip" checked> Strip HAP-owned data: boundaries, zones, schedules, constructions, loads (R5&ndash;R10)</label>
+      <label class="chk"><input type="checkbox" id="optSlim" checked> Slim to rectangular geometry &mdash; HAP-essential, fixes out-of-memory (R11)</label>
       <label class="chk"><input type="checkbox" id="optDecimate"> Decimate collinear verts (R6)</label>
       <label class="chk warnopt"><input type="checkbox" id="optStripOpen"> Strip ALL openings (R5, lossy)</label>
       <button id="btnHeal" class="btn primary" disabled>Heal &amp; re-view</button>
@@ -141,7 +142,9 @@
         stripSchedules:     $('optHapStrip').checked,
         stripConstructions: $('optHapStrip').checked,
         stripSpaceLoads:    $('optHapStrip').checked,
-        stripMetadata:      $('optHapStrip').checked
+        stripMetadata:      $('optHapStrip').checked,
+        slimToRectangular:  $('optSlim').checked,
+        decimatePolyloops:  $('optDecimate').checked || $('optSlim').checked
       };
       const res = HEAL.run(doc, opts);
       healedText  = HEAL.serialize(res.doc);
