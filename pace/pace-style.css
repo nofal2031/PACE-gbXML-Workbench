@@ -35,3 +35,4 @@ footer { font-size:10.5px; color:#687682; border-top:1px solid #2c343c; padding-
 .audit { font-size:10.5px; line-height:1.4; color:#aeb9c2; background:#171b1f; border:1px solid #2c343c; border-radius:6px;
   padding:8px; max-height:220px; overflow:auto; white-space:pre-wrap; margin:0; }
 .btn:disabled { opacity:0.4; cursor:not-allowed; }
+#viewport canvas { display:block; width:100%; height:100%; }

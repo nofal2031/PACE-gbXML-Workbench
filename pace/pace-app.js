@@ -64,26 +64,47 @@ PACE.vertsFromPolyLoop = function(polyloop){
   return pts;
 };
 
-/* Build a filled polygon mesh for a surface (planar, arbitrary orientation) with optional holes */
+/* Build a filled polygon mesh for a surface (planar, arbitrary orientation) with optional holes.
+   Robust r97 approach: explicit orthonormal basis (u,v,n) + dot-product projection to 2D,
+   then place the mesh with a matrix built from that basis. */
 PACE.surfaceMesh = function(vertices, color, holes){
-  const tri = new THREE.Triangle();
-  tri.set(vertices[0], vertices[1], vertices[2]);
-  const plane = tri.getPlane(new THREE.Plane());
-  const ref = new THREE.Object3D(); ref.lookAt(plane.normal); ref.quaternion.conjugate(); ref.updateMatrixWorld();
-  const local = vertices.map(v => ref.worldToLocal(v.clone()));
-  const shape = new THREE.Shape(local.map(v => new THREE.Vector2(v.x, v.y)));
+  // Newell's method for a stable normal (handles non-triangle, slightly non-planar loops)
+  const n = new THREE.Vector3(0,0,0);
+  for (let i=0;i<vertices.length;i++){
+    const c = vertices[i], nx = vertices[(i+1)%vertices.length];
+    n.x += (c.y - nx.y) * (c.z + nx.z);
+    n.y += (c.z - nx.z) * (c.x + nx.x);
+    n.z += (c.x - nx.x) * (c.y + nx.y);
+  }
+  if (n.lengthSq() === 0) throw new Error('degenerate surface normal');
+  n.normalize();
+
+  // build an orthonormal basis (u,v,n)
+  const up = Math.abs(n.z) < 0.9 ? new THREE.Vector3(0,0,1) : new THREE.Vector3(1,0,0);
+  const u = new THREE.Vector3().crossVectors(up, n).normalize();
+  const v = new THREE.Vector3().crossVectors(n, u).normalize();
+  const origin = vertices[0].clone();
+
+  const to2D = p => {
+    const d = new THREE.Vector3().subVectors(p, origin);
+    return new THREE.Vector2(d.dot(u), d.dot(v));
+  };
+
+  const shape = new THREE.Shape(vertices.map(to2D));
   if (holes && holes.length){
-    shape.holes = holes.map(hv => {
-      const lh = hv.map(v => ref.worldToLocal(v.clone()));
-      return new THREE.Path(lh.map(v => new THREE.Vector2(v.x, v.y)));
-    });
+    shape.holes = holes.map(hv => new THREE.Path(hv.map(to2D)));
   }
   const geom = new THREE.ShapeGeometry(shape);
+
   const mat = new THREE.MeshPhongMaterial({ color:color, side:THREE.DoubleSide, opacity:0.85, transparent:true });
   const mesh = new THREE.Mesh(geom, mat);
-  mesh.quaternion.copy(ref.quaternion).conjugate();
-  const center = plane.coplanarPoint(new THREE.Vector3());
-  mesh.position.copy(center);
+
+  // place the 2D geometry back into 3D: columns u, v, n; translation origin
+  const m = new THREE.Matrix4().makeBasis(u, v, n);
+  m.setPosition(origin);
+  mesh.applyMatrix(m);   // r97 uses applyMatrix (not applyMatrix4)
+  mesh.matrixAutoUpdate = true;
+  mesh.updateMatrixWorld(true);
   return mesh;
 };
 
@@ -127,10 +148,10 @@ PACE.loadGbxmlText = function(text){
     mesh.userData.surface = surf;
     PACE.modelGroup.add(mesh);
 
-    // edges
+    // edges (geometry already baked to world space via applyMatrix -> no transform copy)
     const eg = new THREE.EdgesGeometry(mesh.geometry);
     const el = new THREE.LineSegments(eg, edgesMat);
-    el.position.copy(mesh.position); el.quaternion.copy(mesh.quaternion); el.scale.copy(mesh.scale);
+    el.applyMatrix(mesh.matrix);
     PACE.modelGroup.add(el);
   }
 
