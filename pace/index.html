@@ -26,6 +26,7 @@
       <label class="chk"><input type="checkbox" id="optUC" checked> Remap UndergroundCeiling (R3)</label>
       <label class="chk"><input type="checkbox" id="optLevels" checked> Fix Space storey refs (R-LEVEL)</label>
       <label class="chk"><input type="checkbox" id="optDoors" checked> Flag doors for anchoring (R-DOOR)</label>
+      <label class="chk"><input type="checkbox" id="optHapStrip" checked> Strip HAP-owned data: boundaries, zones, schedules, constructions, loads (R5&ndash;R10)</label>
       <label class="chk"><input type="checkbox" id="optDecimate"> Decimate collinear verts (R6)</label>
       <label class="chk warnopt"><input type="checkbox" id="optStripOpen"> Strip ALL openings (R5, lossy)</label>
       <button id="btnHeal" class="btn primary" disabled>Heal &amp; re-view</button>
@@ -67,6 +68,7 @@
     let currentText = null;   // raw gbXML text of the loaded model
     let currentName = 'model';
     let healedText  = null;   // healed output
+    let beforeStats = null;   // stats of the raw loaded model (for before/after)
     let healedAudit = null;
 
     const $ = id => document.getElementById(id);
@@ -77,6 +79,24 @@
       $('stats').innerHTML =
         `<div class="kpi"><b>${s.surfaces}</b> surfaces &middot; <b>${s.openings}</b> openings &middot; ${s.ms} ms</div>
          <table>${types}</table>`;
+    }
+    function showCompare(b, a){
+      const row = (label, bv, av) => {
+        const d = av - bv; const cls = d<0?'drop':(d>0?'up':'same');
+        const darr = d===0?'':(d<0?('&minus;'+Math.abs(d)):('+'+d));
+        return `<tr><td>${label}</td><td>${bv}</td><td class="arr">&rarr;</td><td><b>${av}</b></td><td class="${cls}">${darr}</td></tr>`;
+      };
+      const typesB = b.types||{}, typesA = a.types||{};
+      const allTypes = Array.from(new Set([...Object.keys(typesB),...Object.keys(typesA)])).sort();
+      const typeRows = allTypes.map(t=>row(t, typesB[t]||0, typesA[t]||0)).join('');
+      $('stats').innerHTML =
+        `<div class="kpi"><b>Before &rarr; After</b> heal (${a.ms} ms)</div>
+         <table class="cmp">
+           ${row('surfaces', b.surfaces, a.surfaces)}
+           ${row('openings', b.openings, a.openings)}
+           <tr class="sep"><td colspan="5">surface types</td></tr>
+           ${typeRows}
+         </table>`;
     }
     function loadText(text, name){
       try {
@@ -115,14 +135,20 @@
         fixLevels: $('optLevels').checked,
         flagDoors: $('optDoors').checked,
         decimatePolyloops: $('optDecimate').checked,
-        stripOpenings: $('optStripOpen').checked
+        stripOpenings: $('optStripOpen').checked,
+        stripSpaceBoundary: $('optHapStrip').checked,
+        stripZones:         $('optHapStrip').checked,
+        stripSchedules:     $('optHapStrip').checked,
+        stripConstructions: $('optHapStrip').checked,
+        stripSpaceLoads:    $('optHapStrip').checked,
+        stripMetadata:      $('optHapStrip').checked
       };
       const res = HEAL.run(doc, opts);
       healedText  = HEAL.serialize(res.doc);
       healedAudit = res.audit.join('\n') + '\n\n' + res.flags.map(f=>`[${f.severity}] ${f.rule}: ${f.msg}`).join('\n');
 
       // re-view the HEALED model
-      loadTextKeepHeal(healedText, currentName + ' (healed)');
+      const afterStats = PACE.loadGbxmlText(healedText); showCompare(beforeStats, afterStats); document.title='PACE - '+currentName+' (healed)';
 
       // render audit
       $('auditSec').style.display = '';

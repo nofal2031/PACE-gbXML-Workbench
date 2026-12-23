@@ -14,7 +14,14 @@ HEAL.defaults = {
   decimatePolyloops: false,      // R6
   collinearTol: 0.01,            // ft
   fixLevels: true,               // R-LEVEL
-  flagDoors: true,               // R-DOOR (detect/flag; H-A optional)
+  flagDoors: true,               // R-DOOR (detect/flag; H-A optional)  // --- v0.3 HAP-strip rules for real 7.03 Revit exports ---
+  stripSpaceBoundary: true,      // R5  HAP ignores SpaceBoundary
+  stripZones: true,              // R6  HAP owns zoning/HVAC
+  stripSchedules: true,          // R7  HAP owns schedules
+  stripConstructions: true,      // R8  HAP owns constructions/materials/types
+  stripSpaceLoads: true,         // R9  HAP owns internal loads
+  stripMetadata: true,           // R10 DocumentHistory/Program/Person info
+
   setVersion: "0.37"
 };
 
@@ -139,6 +146,55 @@ HEAL.run = function(doc, opts){
     } else {
       log(`[R-DOOR] no door openings detected.`);
     }
+  }
+  // ===== v0.3 HAP-strip rules (7.03 Revit export -> clean 0.37) =====
+  // Generic helper: remove every element whose localName is in the list, anywhere in the doc.
+  const _removeAll = (names, label) => {
+    let n = 0;
+    names.forEach(nm => {
+      HEAL._els(doc, nm).slice().forEach(el => { if (el.parentNode){ el.parentNode.removeChild(el); n++; } });
+    });
+    return n;
+  };
+
+  // R5 strip SpaceBoundary (HAP builds enclosure from Surface + AdjacentSpaceId)
+  if (o.stripSpaceBoundary){
+    const n = _removeAll(["SpaceBoundary"]);
+    log(`[R5] StripSpaceBoundary: removed ${n} SpaceBoundary blocks`);
+  }
+  // R6 strip Zone + ZoneHVACEquipment refs (HAP owns zoning)
+  if (o.stripZones){
+    // drop zoneIdRef attribute off spaces too
+    let attrs=0; HEAL._els(doc,"Space").forEach(sp => { if (sp.hasAttribute("zoneIdRef")){ sp.removeAttribute("zoneIdRef"); attrs++; } });
+    const n = _removeAll(["Zone","ZoneHVACEquipment","ZoneHVACEquipmentId"]);
+    log(`[R6] StripZones: removed ${n} zone element(s); cleared ${attrs} space zoneIdRef attr(s)`);
+  }
+  // R7 strip Schedule trees (HAP owns schedules)
+  if (o.stripSchedules){
+    // clear space schedule refs first
+    let attrs=0; HEAL._els(doc,"Space").forEach(sp => {
+      ["lightScheduleIdRef","equipmentScheduleIdRef","peopleScheduleIdRef"].forEach(a=>{ if(sp.hasAttribute(a)){ sp.removeAttribute(a); attrs++; } });
+    });
+    const n = _removeAll(["Schedule","YearSchedule","WeekSchedule","DaySchedule","WeekScheduleId","ScheduleValue"]);
+    log(`[R7] StripSchedules: removed ${n} schedule element(s); cleared ${attrs} space schedule ref(s)`);
+  }
+  // R8 strip Construction/Layer/Material/WindowType/DoorType detail (HAP owns constructions)
+  if (o.stripConstructions){
+    // clear constructionIdRef so stripped constructions don't dangle
+    let attrs=0; ["Surface","Opening"].forEach(tag=>HEAL._els(doc,tag).forEach(e=>{ if(e.hasAttribute("constructionIdRef")){ e.removeAttribute("constructionIdRef"); attrs++; } }));
+    const n = _removeAll(["Construction","Layer","Material","WindowType","DoorType","ConstructionId","LayerId","MaterialId"]);
+    log(`[R8] StripConstructions: removed ${n} construction/material element(s); cleared ${attrs} constructionIdRef(s)`);
+  }
+  // R9 strip per-space internal load params (HAP owns loads)
+  if (o.stripSpaceLoads){
+    const n = _removeAll(["PeopleNumber","PeopleHeatGain","LightPowerPerArea","EquipPowerPerArea",
+                          "AirChangesPerHour","OAFlowPerArea","OAFlowPerPerson","AnalysisParameter","ParameterValue"]);
+    log(`[R9] StripSpaceLoads: removed ${n} internal-load element(s)`);
+  }
+  // R10 strip document metadata blocks
+  if (o.stripMetadata){
+    const n = _removeAll(["DocumentHistory","ProgramInfo","PersonInfo","CompanyName","ProductName","Version","CreatedBy"]);
+    log(`[R10] StripMetadata: removed ${n} metadata element(s)`);
   }
 
   // version tag
