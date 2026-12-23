@@ -23,6 +23,7 @@ HEAL.defaults = {
   stripMetadata: true,           // R10 DocumentHistory/Program/Person info
   weldVertices: true,            // R11 topology-preserving: weld near-coincident vertices + collapse collinear (keeps BOTH geometries, restores shared edges for HAP)
   weldTol: 0.05,                 // R11 weld tolerance in model units (ft) ~15mm; raise to close bigger gaps
+  rebaseOrigin: true,            // R12 rigid-translate survey/shared coordinates to origin (fixes HAP OOM); pure shift, geometry preserved
 
   setVersion: "0.37"
 };
@@ -197,6 +198,33 @@ HEAL.run = function(doc, opts){
   if (o.stripMetadata){
     const n = _removeAll(["DocumentHistory","ProgramInfo","PersonInfo","CompanyName","ProductName","Version","CreatedBy"]);
     log(`[R10] StripMetadata: removed ${n} metadata element(s)`);
+  }
+  // R12 RebaseOrigin (THE OOM root cause). Diagnosed by diffing a demo that imported fine
+  // against Snowdon: the only material difference was 9,662 coordinate values > 1e6. The
+  // building is only ~193x158x94 ft but parked at survey/shared coordinates (X~1.37e6,
+  // Y~2.58e5 ft). HAP's gbXML importer allocates geometry spanning that absolute range and
+  // throws System.OutOfMemoryException in DoGBXMLImport. Fix: rigid translation - subtract a
+  // single origin offset from every CartesianPoint so the model sits near (0,0,0). Geometry,
+  // areas, adjacency and shape are 100% preserved (pure shift). Must run BEFORE weld so the
+  // weld tolerance operates on sane magnitudes.
+  if (o.rebaseOrigin){
+    const allCP = HEAL._els(doc,"CartesianPoint");
+    let min=[Infinity,Infinity,Infinity];
+    const coordsOf = (cp)=>HEAL._children(cp,"Coordinate");
+    allCP.forEach(cp=>{ const cs=coordsOf(cp);
+      for(let i=0;i<3;i++){ const v=parseFloat(cs[i]&&cs[i].textContent); if(isFinite(v)&&v<min[i])min[i]=v; } });
+    // only rebase if any axis origin is large (threshold 1e4 ft keeps near-origin models untouched)
+    const needs = min.some(v=>isFinite(v)&&Math.abs(v)>1e4);
+    if(needs){
+      const off=[ isFinite(min[0])?min[0]:0, isFinite(min[1])?min[1]:0, isFinite(min[2])?min[2]:0 ];
+      let moved=0;
+      allCP.forEach(cp=>{ const cs=coordsOf(cp);
+        for(let i=0;i<3;i++){ if(!cs[i])continue; const v=parseFloat(cs[i].textContent); if(!isFinite(v))continue;
+          cs[i].textContent=(Math.round((v-off[i])*1e4)/1e4).toFixed(4); moved++; } });
+      log(`[R12] RebaseOrigin: translated ${allCP.length} point(s) by [-${off[0].toFixed(1)}, -${off[1].toFixed(1)}, -${off[2].toFixed(1)}] ft so model sits at origin (fixes HAP OutOfMemoryException from survey coordinates); geometry/areas/adjacency preserved`);
+    } else {
+      log(`[R12] RebaseOrigin: model already near origin (min=[${min.map(v=>isFinite(v)?v.toFixed(1):'na').join(', ')}]) - no shift needed`);
+    }
   }
   // R11 WeldVertices + CollinearCollapse (topology-preserving, HAP-essential).
   // The failure of bounding-box "rectangularize": axis-aligned quads of angled/L-shaped
