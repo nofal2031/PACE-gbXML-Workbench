@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gbXML xmlns="http://www.gbxml.org/schema" version="0.37" lengthUnit="Feet" areaUnit="SquareFeet" volumeUnit="CubicFeet" temperatureUnit="F" useSIUnitsForResults="false">
+  <Campus id="cmp-1">
+    <Location><ZipcodeOrPostalCode>00000</ZipcodeOrPostalCode><Longitude>-75.0000</Longitude><Latitude>40.0000</Latitude><Elevation>0.0000</Elevation></Location>
+    <Building id="bldg-FullDemo" buildingType="Unknown">
+      <Name>FullDemo</Name>
+      <BuildingStorey id="Level-1"><Level>0.0000</Level>
+        <PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry>
+        <Name>Level 1</Name>
+      </BuildingStorey>
+      <BuildingStorey id="Level-2"><Level>10.0000</Level>
+        <PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry>
+        <Name>Level 2</Name>
+      </BuildingStorey>
+      <Space id="sp-A" buildingStoreyIdRef="Level-1" zoneIdRef="zn-Level-1">
+        <Name>Room A</Name><Area>400.0000</Area><Volume>4000.0000</Volume>
+        <PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry>
+        <ShellGeometry id="shell-sp-A"><ClosedShell>
+          <PolyLoop><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint></PolyLoop>
+          <PolyLoop><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint></PolyLoop>
+        </ClosedShell></ShellGeometry>
+        <CADObjectId>sp-A</CADObjectId>
+      </Space>
+      <Space id="sp-B" buildingStoreyIdRef="Level-1" zoneIdRef="zn-Level-1">
+        <Name>Room B</Name><Area>400.0000</Area><Volume>4000.0000</Volume>
+        <PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry>
+        <ShellGeometry id="shell-sp-B"><ClosedShell>
+          <PolyLoop><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint></PolyLoop>
+          <PolyLoop><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint></PolyLoop>
+        </ClosedShell></ShellGeometry>
+        <CADObjectId>sp-B</CADObjectId>
+      </Space>
+      <Space id="sp-C" buildingStoreyIdRef="Level-2" zoneIdRef="zn-Level-2">
+        <Name>Room C (upper)</Name><Area>800.0000</Area><Volume>8000.0000</Volume>
+        <PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry>
+        <ShellGeometry id="shell-sp-C"><ClosedShell>
+          <PolyLoop><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint></PolyLoop>
+          <PolyLoop><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>20.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>20.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>20.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>20.0000</Coordinate></CartesianPoint></PolyLoop>
+        </ClosedShell></ShellGeometry>
+        <CADObjectId>sp-C</CADObjectId>
+      </Space>
+    </Building>
+    <WindowType id="wtype-1"><Name>Window 1</Name></WindowType>
+    <DoorType id="dtype-1"><Name>Door 1</Name></DoorType>
+    <Surface surfaceType="SlabOnGrade" exposedToSun="false" id="flr-A">
+      <Name>flr-A</Name>
+      <AdjacentSpaceId spaceIdRef="sp-A"/>
+      <RectangularGeometry><Azimuth>0.0000</Azimuth><CartesianPoint><Coordinate>10.0000</Coordinate><Coordinate>10.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><Tilt>180.0000</Tilt><Width>0.0000</Width><Height>0.0000</Height></RectangularGeometry>
+      <PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry>
+      <CADObjectId>flr-A</CADObjectId>
+    </Surface>
+    <Surface surfaceType="SlabOnGrade" exposedToSun="false" id="flr-B">
+      <Name>flr-B</Name>
+      <AdjacentSpaceId spaceIdRef="sp-B"/>
+      <RectangularGeometry><Azimuth>0.0000</Azimuth><CartesianPoint><Coordinate>30.0000</Coordinate><Coordinate>10.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><Tilt>180.0000</Tilt><Width>0.0000</Width><Height>0.0000</Height></RectangularGeometry>
+      <PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry>
+      <CADObjectId>flr-B</CADObjectId>
+    </Surface>
+    <Surface surfaceType="ExteriorWall" exposedToSun="true" id="surf-A-S">
+      <Name>surf-A-S</Name>
+      <AdjacentSpaceId spaceIdRef="sp-A"/>
+      <RectangularGeometry><Azimuth>180.0000</Azimuth><CartesianPoint><Coordinate>10.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>5.0000</Coordinate></CartesianPoint><Tilt>90.0000</Tilt><Width>20.0000</Width><Height>10.0000</Height></RectangularGeometry>
+      <PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry>
+      <Opening openingType="NonSlidingDoor" id="op-A-door"><Name>op-A-door</Name><RectangularGeometry><Azimuth>0.0000</Azimuth><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><Tilt>90.0000</Tilt><Width>3.0000</Width><Height>7.0000</Height></RectangularGeometry><PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>2.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>5.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>5.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>7.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>2.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>7.0000</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry><CADObjectId>op-A-door</CADObjectId></Opening>
+      <Opening openingType="FixedWindow" id="op-A-win"><Name>op-A-win</Name><RectangularGeometry><Azimuth>0.0000</Azimuth><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><Tilt>90.0000</Tilt><Width>6.0000</Width><Height>4.0000</Height></RectangularGeometry><PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>8.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>3.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>14.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>3.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>14.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>7.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>8.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>7.0000</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry><CADObjectId>op-A-win</CADObjectId></Opening>
+      <CADObjectId>surf-A-S</CADObjectId>
+    </Surface>
+    <Surface surfaceType="ExteriorWall" exposedToSun="true" id="surf-A-W">
+      <Name>surf-A-W</Name>
+      <AdjacentSpaceId spaceIdRef="sp-A"/>
+      <RectangularGeometry><Azimuth>270.0000</Azimuth><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>10.0000</Coordinate><Coordinate>5.0000</Coordinate></CartesianPoint><Tilt>90.0000</Tilt><Width>20.0000</Width><Height>10.0000</Height></RectangularGeometry>
+      <PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry>
+      <CADObjectId>surf-A-W</CADObjectId>
+    </Surface>
+    <Surface surfaceType="UndergroundWall" exposedToSun="false" id="surf-A-N">
+      <Name>surf-A-N</Name>
+      <AdjacentSpaceId spaceIdRef="sp-A"/>
+      <RectangularGeometry><Azimuth>0.0000</Azimuth><CartesianPoint><Coordinate>10.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>5.0000</Coordinate></CartesianPoint><Tilt>90.0000</Tilt><Width>20.0000</Width><Height>10.0000</Height></RectangularGeometry>
+      <PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry>
+      <CADObjectId>surf-A-N</CADObjectId>
+    </Surface>
+    <Surface surfaceType="ExteriorWall" exposedToSun="true" id="surf-B-S">
+      <Name>surf-B-S</Name>
+      <AdjacentSpaceId spaceIdRef="sp-B"/>
+      <RectangularGeometry><Azimuth>180.0000</Azimuth><CartesianPoint><Coordinate>30.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>5.0000</Coordinate></CartesianPoint><Tilt>90.0000</Tilt><Width>20.0000</Width><Height>10.0000</Height></RectangularGeometry>
+      <PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry>
+      <Opening openingType="FixedWindow" id="op-B-win"><Name>op-B-win</Name><RectangularGeometry><Azimuth>0.0000</Azimuth><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><Tilt>90.0000</Tilt><Width>6.0000</Width><Height>4.0000</Height></RectangularGeometry><PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>26.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>3.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>32.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>3.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>32.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>7.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>26.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>7.0000</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry><CADObjectId>op-B-win</CADObjectId></Opening>
+      <CADObjectId>surf-B-S</CADObjectId>
+    </Surface>
+    <Surface surfaceType="ExteriorWall" exposedToSun="true" id="surf-B-E">
+      <Name>surf-B-E</Name>
+      <AdjacentSpaceId spaceIdRef="sp-B"/>
+      <RectangularGeometry><Azimuth>90.0000</Azimuth><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>10.0000</Coordinate><Coordinate>5.0000</Coordinate></CartesianPoint><Tilt>90.0000</Tilt><Width>20.0000</Width><Height>10.0000</Height></RectangularGeometry>
+      <PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry>
+      <CADObjectId>surf-B-E</CADObjectId>
+    </Surface>
+    <Surface surfaceType="ExteriorWall" exposedToSun="true" id="surf-B-N">
+      <Name>surf-B-N</Name>
+      <AdjacentSpaceId spaceIdRef="sp-B"/>
+      <RectangularGeometry><Azimuth>0.0000</Azimuth><CartesianPoint><Coordinate>30.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>5.0000</Coordinate></CartesianPoint><Tilt>90.0000</Tilt><Width>20.0000</Width><Height>10.0000</Height></RectangularGeometry>
+      <PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry>
+      <CADObjectId>surf-B-N</CADObjectId>
+    </Surface>
+    <Surface surfaceType="InteriorWall" exposedToSun="false" id="surf-AB">
+      <Name>surf-AB</Name>
+      <AdjacentSpaceId spaceIdRef="sp-A"/>
+      <AdjacentSpaceId spaceIdRef="sp-B"/>
+      <RectangularGeometry><Azimuth>90.0000</Azimuth><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>10.0000</Coordinate><Coordinate>5.0000</Coordinate></CartesianPoint><Tilt>90.0000</Tilt><Width>20.0000</Width><Height>10.0000</Height></RectangularGeometry>
+      <PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry>
+      <Opening openingType="FixedWindow" id="op-AB-intwin"><Name>op-AB-intwin</Name><RectangularGeometry><Azimuth>0.0000</Azimuth><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><Tilt>90.0000</Tilt><Width>4.0000</Width><Height>4.0000</Height></RectangularGeometry><PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>8.0000</Coordinate><Coordinate>3.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>12.0000</Coordinate><Coordinate>3.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>12.0000</Coordinate><Coordinate>7.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>8.0000</Coordinate><Coordinate>7.0000</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry><CADObjectId>op-AB-intwin</CADObjectId></Opening>
+      <CADObjectId>surf-AB</CADObjectId>
+    </Surface>
+    <Surface surfaceType="InteriorFloor" exposedToSun="false" id="flr-L2">
+      <Name>flr-L2</Name>
+      <AdjacentSpaceId spaceIdRef="sp-C"/>
+      <AdjacentSpaceId spaceIdRef="sp-A"/>
+      <RectangularGeometry><Azimuth>0.0000</Azimuth><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>10.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><Tilt>180.0000</Tilt><Width>0.0000</Width><Height>0.0000</Height></RectangularGeometry>
+      <PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry>
+      <CADObjectId>flr-L2</CADObjectId>
+    </Surface>
+    <Surface surfaceType="Ceiling" exposedToSun="false" id="surf-ceil-B">
+      <Name>surf-ceil-B</Name>
+      <AdjacentSpaceId spaceIdRef="sp-B"/>
+      <AdjacentSpaceId spaceIdRef="sp-C"/>
+      <RectangularGeometry><Azimuth>0.0000</Azimuth><CartesianPoint><Coordinate>30.0000</Coordinate><Coordinate>10.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><Tilt>180.0000</Tilt><Width>0.0000</Width><Height>0.0000</Height></RectangularGeometry>
+      <PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry>
+      <CADObjectId>surf-ceil-B</CADObjectId>
+    </Surface>
+    <Surface surfaceType="ExteriorWall" exposedToSun="true" id="surf-C-S">
+      <Name>surf-C-S</Name>
+      <AdjacentSpaceId spaceIdRef="sp-C"/>
+      <RectangularGeometry><Azimuth>180.0000</Azimuth><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>15.0000</Coordinate></CartesianPoint><Tilt>90.0000</Tilt><Width>40.0000</Width><Height>10.0000</Height></RectangularGeometry>
+      <PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>20.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>20.0000</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry>
+      <Opening openingType="FixedWindow" id="op-C-win"><Name>op-C-win</Name><RectangularGeometry><Azimuth>0.0000</Azimuth><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><Tilt>90.0000</Tilt><Width>8.0000</Width><Height>4.0000</Height></RectangularGeometry><PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>6.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>13.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>14.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>13.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>14.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>17.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>6.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>17.0000</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry><CADObjectId>op-C-win</CADObjectId></Opening>
+      <CADObjectId>surf-C-S</CADObjectId>
+    </Surface>
+    <Surface surfaceType="ExteriorWall" exposedToSun="true" id="surf-C-N">
+      <Name>surf-C-N</Name>
+      <AdjacentSpaceId spaceIdRef="sp-C"/>
+      <RectangularGeometry><Azimuth>0.0000</Azimuth><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>15.0000</Coordinate></CartesianPoint><Tilt>90.0000</Tilt><Width>40.0000</Width><Height>10.0000</Height></RectangularGeometry>
+      <PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>20.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>20.0000</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry>
+      <CADObjectId>surf-C-N</CADObjectId>
+    </Surface>
+    <Surface surfaceType="ExteriorWall" exposedToSun="true" id="surf-C-W">
+      <Name>surf-C-W</Name>
+      <AdjacentSpaceId spaceIdRef="sp-C"/>
+      <RectangularGeometry><Azimuth>270.0000</Azimuth><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>10.0000</Coordinate><Coordinate>15.0000</Coordinate></CartesianPoint><Tilt>90.0000</Tilt><Width>20.0000</Width><Height>10.0000</Height></RectangularGeometry>
+      <PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>20.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>20.0000</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry>
+      <CADObjectId>surf-C-W</CADObjectId>
+    </Surface>
+    <Surface surfaceType="ExteriorWall" exposedToSun="true" id="surf-C-E">
+      <Name>surf-C-E</Name>
+      <AdjacentSpaceId spaceIdRef="sp-C"/>
+      <RectangularGeometry><Azimuth>90.0000</Azimuth><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>10.0000</Coordinate><Coordinate>15.0000</Coordinate></CartesianPoint><Tilt>90.0000</Tilt><Width>20.0000</Width><Height>10.0000</Height></RectangularGeometry>
+      <PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>10.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>20.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>20.0000</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry>
+      <CADObjectId>surf-C-E</CADObjectId>
+    </Surface>
+    <Surface surfaceType="Roof" exposedToSun="true" id="surf-C-roof">
+      <Name>surf-C-roof</Name>
+      <AdjacentSpaceId spaceIdRef="sp-C"/>
+      <RectangularGeometry><Azimuth>0.0000</Azimuth><CartesianPoint><Coordinate>20.0000</Coordinate><Coordinate>10.0000</Coordinate><Coordinate>22.0000</Coordinate></CartesianPoint><Tilt>30.0000</Tilt><Width>40.0000</Width><Height>20.0000</Height></RectangularGeometry>
+      <PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>20.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>20.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>24.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>24.0000</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry>
+      <Opening openingType="FixedSkylight" id="op-roof-sky"><Name>op-roof-sky</Name><RectangularGeometry><Azimuth>0.0000</Azimuth><CartesianPoint><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>0.0000</Coordinate></CartesianPoint><Tilt>90.0000</Tilt><Width>3.0000</Width><Height>3.0000</Height></RectangularGeometry><PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>16.0000</Coordinate><Coordinate>8.0000</Coordinate><Coordinate>22.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>24.0000</Coordinate><Coordinate>8.0000</Coordinate><Coordinate>22.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>24.0000</Coordinate><Coordinate>12.0000</Coordinate><Coordinate>24.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>16.0000</Coordinate><Coordinate>12.0000</Coordinate><Coordinate>24.0000</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry><CADObjectId>op-roof-sky</CADObjectId></Opening>
+      <CADObjectId>surf-C-roof</CADObjectId>
+    </Surface>
+    <Surface surfaceType="Shade" exposedToSun="true" id="surf-shade-1">
+      <Name>surf-shade-1</Name>
+      <RectangularGeometry><Azimuth>90.0000</Azimuth><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>10.0000</Coordinate><Coordinate>21.0000</Coordinate></CartesianPoint><Tilt>90.0000</Tilt><Width>20.0000</Width><Height>2.0000</Height></RectangularGeometry>
+      <PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>20.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>20.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>20.0000</Coordinate><Coordinate>22.0000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>40.0000</Coordinate><Coordinate>0.0000</Coordinate><Coordinate>22.0000</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry>
+      <CADObjectId>surf-shade-1</CADObjectId>
+    </Surface>
+  </Campus>
+  <Construction id="c-slab"><Name>c-slab</Name></Construction>
+  <Construction id="c-extwall"><Name>c-extwall</Name></Construction>
+  <Construction id="c-ugwall"><Name>c-ugwall</Name></Construction>
+  <Construction id="c-intwall"><Name>c-intwall</Name></Construction>
+  <Construction id="c-intfloor"><Name>c-intfloor</Name></Construction>
+  <Construction id="c-ceil"><Name>c-ceil</Name></Construction>
+  <Construction id="c-roof"><Name>c-roof</Name></Construction>
+  <Construction id="c-shade"><Name>c-shade</Name></Construction>
+</gbXML>

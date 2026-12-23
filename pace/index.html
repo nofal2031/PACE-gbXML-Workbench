@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PACE gbXML Workbench</title>
+<link rel="stylesheet" href="./pace-style.css">
+</head>
+<body>
+  <aside id="panel">
+    <h1>PACE&nbsp;gbXML&nbsp;<span>Workbench</span></h1>
+    <p class="sub">Heal &rarr; View &rarr; Edit &rarr; Re-export &middot; local-first</p>
+
+    <section>
+      <h2>Open</h2>
+      <button id="btnSample" class="btn primary">Load FullDemo sample</button>
+      <label class="btn" for="fileInput">Open a gbXML file&hellip;</label>
+      <input id="fileInput" type="file" accept=".xml,.gbxml" hidden>
+      <div id="dropZone" class="drop">drop a .xml / .gbxml here</div>
+    </section>
+
+    <section>
+      <h2>Layers</h2>
+      <button class="btn" onclick="PACE.toggle('surfaces')">surfaces</button>
+      <button class="btn" onclick="PACE.toggle('edges')">edges</button>
+      <button class="btn" onclick="PACE.frameModel()">reset view</button>
+    </section>
+
+    <section>
+      <h2>Model</h2>
+      <div id="stats" class="stats">No model loaded.</div>
+    </section>
+
+    <footer>v0.1.0 &middot; MIT &middot; forked from Ladybug Spider</footer>
+  </aside>
+
+  <main id="viewport"></main>
+
+  <script src="./vendor/three.min.js"></script>
+  <script src="./vendor/OrbitControls.js"></script>
+  <script src="./pace-app.js"></script>
+  <script>
+    const viewport = document.getElementById('viewport');
+    PACE.init(viewport);
+
+    function showStats(s){
+      const types = Object.entries(s.types).sort((a,b)=>b[1]-a[1])
+        .map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('');
+      document.getElementById('stats').innerHTML =
+        `<div class="kpi"><b>${s.surfaces}</b> surfaces &middot; <b>${s.openings}</b> openings &middot; ${s.ms} ms</div>
+         <table>${types}</table>`;
+    }
+    function loadText(text, name){
+      try { const s = PACE.loadGbxmlText(text); showStats(s); document.title = 'PACE – ' + (name||'model'); }
+      catch(e){ document.getElementById('stats').innerHTML = '<span class="err">'+e.message+'</span>'; console.error(e); }
+    }
+
+    document.getElementById('btnSample').onclick = function(){
+      fetch('./data/FullDemo_multilevel_v3.xml').then(r=>r.text()).then(t=>loadText(t,'FullDemo')).catch(e=>{
+        document.getElementById('stats').innerHTML = '<span class="err">Could not fetch sample: '+e.message+' (serve over http, not file://)</span>';
+      });
+    };
+    document.getElementById('fileInput').onchange = function(e){
+      const f = e.target.files[0]; if(!f) return; const r = new FileReader();
+      r.onload = ev => loadText(ev.target.result, f.name); r.readAsText(f);
+    };
+    const dz = document.getElementById('dropZone');
+    ['dragover','dragenter'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over');}));
+    ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('over');}));
+    dz.addEventListener('drop', e=>{
+      const f = e.dataTransfer.files[0]; if(!f) return; const r = new FileReader();
+      r.onload = ev => loadText(ev.target.result, f.name); r.readAsText(f);
+    });
+  </script>
+</body>
+</html>
