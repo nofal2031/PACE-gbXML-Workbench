@@ -197,34 +197,58 @@ HEAL.run = function(doc, opts){
     const n = _removeAll(["DocumentHistory","ProgramInfo","PersonInfo","CompanyName","ProductName","Version","CreatedBy"]);
     log(`[R10] StripMetadata: removed ${n} metadata element(s)`);
   }
-  // R11 Slim surfaces/openings to RectangularGeometry (HAP-essential geometry).
-  // HAP builds the space from Azimuth/Tilt/Height/Width + insertion point. The heavy
-  // PlanarGeometry polyloops (up to 88 pts here) are what blow HAP's 32-bit memory.
-  // We only drop PlanarGeometry when a valid RectangularGeometry exists (no data loss to HAP).
+  // R11 Rectangularize PolyLoops (HAP-essential, keeps BOTH geometries).
+  // PROVEN from the working demo: HAP needs the PlanarGeometry PolyLoop *and* the
+  // RectangularGeometry. The OOM came from loops with up to 88 points. So we DO NOT
+  // delete PlanarGeometry (that made HAP reject the file as "invalid/empty" and blanked
+  // the viewer); instead we reduce every loop to a clean 4-corner planar quad, exactly
+  // like the demo's surfaces - preserving the plane while removing the vertex explosion.
   if (o.slimToRectangular){
-    let slimmedS=0, slimmedO=0, keptNoRect=0;
-    const hasValidRect = (el) => {
-      const rg = HEAL._child(el,"RectangularGeometry"); if (!rg) return false;
-      // require at least a Height+Width OR a PolyLoop inside the rect geom + an Azimuth/Tilt
-      const h = HEAL._child(rg,"Height"), w = HEAL._child(rg,"Width");
-      const az = HEAL._child(rg,"Azimuth"), tl = HEAL._child(rg,"Tilt");
-      return !!((h && w) || HEAL._child(rg,"PolyLoop")) && !!(az || tl || HEAL._child(rg,"CartesianPoint"));
+    const pts3 = (pl)=>HEAL._children(pl,"CartesianPoint").map(cp=>{
+      const c=HEAL._children(cp,"Coordinate").map(x=>parseFloat(x.textContent)||0);
+      return [c[0]||0,c[1]||0,c[2]||0];
+    });
+    const makeCP = (doc,xyz)=>{
+      const cp=doc.createElement("CartesianPoint");
+      xyz.forEach(v=>{const co=doc.createElement("Coordinate");co.textContent=(Math.round(v*1e4)/1e4).toFixed(4);cp.appendChild(co);});
+      return cp;
     };
-    ["Surface","Opening"].forEach(tag => {
-      HEAL._els(doc, tag).forEach(el => {
-        const pg = HEAL._child(el,"PlanarGeometry");
-        if (!pg) return;
-        if (hasValidRect(el)){
-          el.removeChild(pg);
-          if (tag==="Surface") slimmedS++; else slimmedO++;
-        } else {
-          keptNoRect++;   // leave planar; HAP needs some geometry
-        }
+    // bounding quad of a loop on its own plane: use min/max along two in-plane axes
+    const rectify = (doc, pl)=>{
+      const P=pts3(pl); if(P.length<=4) return 0;
+      // plane normal via Newell
+      let nx=0,ny=0,nz=0;
+      for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];
+        nx+=(a[1]-b[1])*(a[2]+b[2]); ny+=(a[2]-b[2])*(a[0]+b[0]); nz+=(a[0]-b[0])*(a[1]+b[1]);}
+      const nl=Math.hypot(nx,ny,nz)||1; const n=[nx/nl,ny/nl,nz/nl];
+      // build in-plane basis u,v
+      let ref=[0,0,1]; if(Math.abs(n[2])>0.9) ref=[1,0,0];
+      let u=[n[1]*ref[2]-n[2]*ref[1], n[2]*ref[0]-n[0]*ref[2], n[0]*ref[1]-n[1]*ref[0]];
+      const ul=Math.hypot(...u)||1; u=u.map(x=>x/ul);
+      let v=[n[1]*u[2]-n[2]*u[1], n[2]*u[0]-n[0]*u[2], n[0]*u[1]-n[1]*u[0]];
+      const o0=P[0];
+      const proj=P.map(p=>{const d=[p[0]-o0[0],p[1]-o0[1],p[2]-o0[2]];
+        return [d[0]*u[0]+d[1]*u[1]+d[2]*u[2], d[0]*v[0]+d[1]*v[1]+d[2]*v[2]];});
+      let minU=Infinity,maxU=-Infinity,minV=Infinity,maxV=-Infinity;
+      proj.forEach(q=>{if(q[0]<minU)minU=q[0];if(q[0]>maxU)maxU=q[0];if(q[1]<minV)minV=q[1];if(q[1]>maxV)maxV=q[1];});
+      const back=(uu,vv)=>[o0[0]+u[0]*uu+v[0]*vv, o0[1]+u[1]*uu+v[1]*vv, o0[2]+u[2]*uu+v[2]*vv];
+      const corners=[back(minU,minV),back(maxU,minV),back(maxU,maxV),back(minU,maxV)];
+      // rebuild loop
+      while(pl.firstChild) pl.removeChild(pl.firstChild);
+      corners.forEach(c=>pl.appendChild(makeCP(doc,c)));
+      return 1;
+    };
+    let fixedS=0,fixedO=0,loops=0;
+    ["Surface","Opening"].forEach(tag=>{
+      HEAL._els(doc,tag).forEach(el=>{
+        const pg=HEAL._child(el,"PlanarGeometry"); if(!pg) return;
+        const pl=HEAL._child(pg,"PolyLoop"); if(!pl) return;
+        if(rectify(doc,pl)){loops++; if(tag==="Surface")fixedS++;else fixedO++;}
       });
     });
-    log(`[R11] SlimToRectangular: dropped PlanarGeometry on ${slimmedS} surfaces + ${slimmedO} openings (kept RectangularGeometry); ${keptNoRect} kept planar (no valid rect)`);
-    if (keptNoRect>0) flags.push({rule:"R11", severity:"info", msg:`${keptNoRect} element(s) had no RectangularGeometry; left their PlanarGeometry intact.`});
+    log(`[R11] Rectangularize: reduced ${loops} PolyLoop(s) to 4-corner quads (${fixedS} surfaces, ${fixedO} openings); PlanarGeometry PRESERVED for HAP + viewer`);
   }
+
 
   // version tag
   if (o.setVersion){ doc.documentElement.setAttribute("version", o.setVersion); log(`[VER] root version set to ${o.setVersion}`); }
