@@ -20,6 +20,20 @@
     </section>
 
     <section>
+      <h2>Heal for HAP</h2>
+      <label class="chk"><input type="checkbox" id="optShell" checked> Strip shell geometry (R1)</label>
+      <label class="chk"><input type="checkbox" id="optShade" checked> Strip shade surfaces (R2)</label>
+      <label class="chk"><input type="checkbox" id="optUC" checked> Remap UndergroundCeiling (R3)</label>
+      <label class="chk"><input type="checkbox" id="optLevels" checked> Fix Space storey refs (R-LEVEL)</label>
+      <label class="chk"><input type="checkbox" id="optDoors" checked> Flag doors for anchoring (R-DOOR)</label>
+      <label class="chk"><input type="checkbox" id="optDecimate"> Decimate collinear verts (R6)</label>
+      <label class="chk warnopt"><input type="checkbox" id="optStripOpen"> Strip ALL openings (R5, lossy)</label>
+      <button id="btnHeal" class="btn primary" disabled>Heal &amp; re-view</button>
+      <button id="btnExport" class="btn" disabled>Download healed gbXML</button>
+      <button id="btnAudit" class="btn" disabled>Download audit .txt</button>
+    </section>
+
+    <section>
       <h2>Layers</h2>
       <button class="btn" onclick="PACE.toggle('surfaces')">surfaces</button>
       <button class="btn" onclick="PACE.toggle('edges')">edges</button>
@@ -31,7 +45,13 @@
       <div id="stats" class="stats">No model loaded.</div>
     </section>
 
-    <footer>v0.1.0 &middot; MIT &middot; forked from Ladybug Spider</footer>
+    <section id="auditSec" style="display:none">
+      <h2>Heal audit</h2>
+      <div id="flags" class="flags"></div>
+      <pre id="audit" class="audit"></pre>
+    </section>
+
+    <footer>v0.2.0 &middot; MIT &middot; forked from Ladybug Spider</footer>
   </aside>
 
   <main id="viewport"></main>
@@ -39,38 +59,92 @@
   <script src="./vendor/three.min.js"></script>
   <script src="./vendor/OrbitControls.js"></script>
   <script src="./pace-app.js"></script>
+  <script src="./pace-heal.js"></script>
   <script>
     const viewport = document.getElementById('viewport');
     PACE.init(viewport);
 
+    let currentText = null;   // raw gbXML text of the loaded model
+    let currentName = 'model';
+    let healedText  = null;   // healed output
+    let healedAudit = null;
+
+    const $ = id => document.getElementById(id);
+
     function showStats(s){
       const types = Object.entries(s.types).sort((a,b)=>b[1]-a[1])
         .map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('');
-      document.getElementById('stats').innerHTML =
+      $('stats').innerHTML =
         `<div class="kpi"><b>${s.surfaces}</b> surfaces &middot; <b>${s.openings}</b> openings &middot; ${s.ms} ms</div>
          <table>${types}</table>`;
     }
     function loadText(text, name){
-      try { const s = PACE.loadGbxmlText(text); showStats(s); document.title = 'PACE – ' + (name||'model'); }
-      catch(e){ document.getElementById('stats').innerHTML = '<span class="err">'+e.message+'</span>'; console.error(e); }
+      try {
+        currentText = text; currentName = name || 'model';
+        const s = PACE.loadGbxmlText(text); showStats(s);
+        document.title = 'PACE – ' + currentName;
+        $('btnHeal').disabled = false;
+        $('auditSec').style.display = 'none'; $('btnExport').disabled = true; $('btnAudit').disabled = true;
+      } catch(e){ $('stats').innerHTML = '<span class="err">'+e.message+'</span>'; console.error(e); }
     }
 
-    document.getElementById('btnSample').onclick = function(){
+    $('btnSample').onclick = function(){
       fetch('./data/FullDemo_multilevel_v3.xml').then(r=>r.text()).then(t=>loadText(t,'FullDemo')).catch(e=>{
-        document.getElementById('stats').innerHTML = '<span class="err">Could not fetch sample: '+e.message+' (serve over http, not file://)</span>';
+        $('stats').innerHTML = '<span class="err">Could not fetch sample: '+e.message+' (serve over http, not file://)</span>';
       });
     };
-    document.getElementById('fileInput').onchange = function(e){
+    $('fileInput').onchange = function(e){
       const f = e.target.files[0]; if(!f) return; const r = new FileReader();
       r.onload = ev => loadText(ev.target.result, f.name); r.readAsText(f);
     };
-    const dz = document.getElementById('dropZone');
+    const dz = $('dropZone');
     ['dragover','dragenter'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over');}));
     ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('over');}));
     dz.addEventListener('drop', e=>{
       const f = e.dataTransfer.files[0]; if(!f) return; const r = new FileReader();
       r.onload = ev => loadText(ev.target.result, f.name); r.readAsText(f);
     });
+
+    $('btnHeal').onclick = function(){
+      if (!currentText) return;
+      const doc = new DOMParser().parseFromString(currentText, 'text/xml');
+      const opts = {
+        stripShellGeometry: $('optShell').checked,
+        stripShade: $('optShade').checked,
+        remapUndergroundCeiling: $('optUC').checked,
+        fixLevels: $('optLevels').checked,
+        flagDoors: $('optDoors').checked,
+        decimatePolyloops: $('optDecimate').checked,
+        stripOpenings: $('optStripOpen').checked
+      };
+      const res = HEAL.run(doc, opts);
+      healedText  = HEAL.serialize(res.doc);
+      healedAudit = res.audit.join('\n') + '\n\n' + res.flags.map(f=>`[${f.severity}] ${f.rule}: ${f.msg}`).join('\n');
+
+      // re-view the HEALED model
+      loadTextKeepHeal(healedText, currentName + ' (healed)');
+
+      // render audit
+      $('auditSec').style.display = '';
+      $('audit').textContent = res.audit.join('\n');
+      $('flags').innerHTML = res.flags.map(f =>
+        `<div class="flag ${f.severity}"><b>${f.rule}</b> ${f.msg}</div>`).join('') || '<div class="flag ok">No issues flagged.</div>';
+      $('btnExport').disabled = false; $('btnAudit').disabled = false;
+    };
+
+    // like loadText but does NOT reset the heal buttons (used after healing)
+    function loadTextKeepHeal(text, name){
+      try { const s = PACE.loadGbxmlText(text); showStats(s); document.title = 'PACE – ' + name; }
+      catch(e){ $('stats').innerHTML = '<span class="err">'+e.message+'</span>'; console.error(e); }
+    }
+
+    function download(name, text, mime){
+      const blob = new Blob([text], {type: mime||'text/plain'});
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
+    }
+    $('btnExport').onclick = () => { if(healedText) download(currentName.replace(/\.(xml|gbxml)$/i,'') + '_HAP.xml', healedText, 'application/xml'); };
+    $('btnAudit').onclick  = () => { if(healedAudit) download(currentName.replace(/\.(xml|gbxml)$/i,'') + '_AUDIT.txt', healedAudit, 'text/plain'); };
   </script>
 </body>
 </html>
