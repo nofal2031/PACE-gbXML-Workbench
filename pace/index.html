@@ -146,16 +146,23 @@
       const res = HEAL.run(doc, opts);
       healedText  = HEAL.serialize(res.doc);
       healedAudit = res.audit.join('\n') + '\n\n' + res.flags.map(f=>`[${f.severity}] ${f.rule}: ${f.msg}`).join('\n');
-
+      $('btnExport').disabled = false; $('btnAudit').disabled = false;
       // re-view the HEALED model
-      const afterStats = PACE.loadGbxmlText(healedText); showCompare(beforeStats, afterStats); document.title='PACE - '+currentName+' (healed)';
+      try {
+        const afterStats = PACE.loadGbxmlText(healedText);
+        showCompare(beforeStats, afterStats);
+        document.title = 'PACE - ' + currentName + ' (healed)';
+      } catch(reviewErr){
+        console.error('re-view failed (download still available):', reviewErr);
+        $('stats').innerHTML += '<div class="err">Preview re-render failed, but the healed file is ready to download. ('+reviewErr.message+')</div>';
+      }
 
       // render audit
       $('auditSec').style.display = '';
       $('audit').textContent = res.audit.join('\n');
       $('flags').innerHTML = res.flags.map(f =>
         `<div class="flag ${f.severity}"><b>${f.rule}</b> ${f.msg}</div>`).join('') || '<div class="flag ok">No issues flagged.</div>';
-      $('btnExport').disabled = false; $('btnAudit').disabled = false;
+
     };
 
     // like loadText but does NOT reset the heal buttons (used after healing)
