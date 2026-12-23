@@ -21,7 +21,8 @@ HEAL.defaults = {
   stripConstructions: true,      // R8  HAP owns constructions/materials/types
   stripSpaceLoads: true,         // R9  HAP owns internal loads
   stripMetadata: true,           // R10 DocumentHistory/Program/Person info
-  slimToRectangular: true,       // R11 HAP-essential: keep RectangularGeometry, drop heavy PlanarGeometry polyloops
+  weldVertices: true,            // R11 topology-preserving: weld near-coincident vertices + collapse collinear (keeps BOTH geometries, restores shared edges for HAP)
+  weldTol: 0.05,                 // R11 weld tolerance in model units (ft) ~15mm; raise to close bigger gaps
 
   setVersion: "0.37"
 };
@@ -197,58 +198,98 @@ HEAL.run = function(doc, opts){
     const n = _removeAll(["DocumentHistory","ProgramInfo","PersonInfo","CompanyName","ProductName","Version","CreatedBy"]);
     log(`[R10] StripMetadata: removed ${n} metadata element(s)`);
   }
-  // R11 Rectangularize PolyLoops (HAP-essential, keeps BOTH geometries).
-  // PROVEN from the working demo: HAP needs the PlanarGeometry PolyLoop *and* the
-  // RectangularGeometry. The OOM came from loops with up to 88 points. So we DO NOT
-  // delete PlanarGeometry (that made HAP reject the file as "invalid/empty" and blanked
-  // the viewer); instead we reduce every loop to a clean 4-corner planar quad, exactly
-  // like the demo's surfaces - preserving the plane while removing the vertex explosion.
-  if (o.slimToRectangular){
-    const pts3 = (pl)=>HEAL._children(pl,"CartesianPoint").map(cp=>{
+  // R11 WeldVertices + CollinearCollapse (topology-preserving, HAP-essential).
+  // The failure of bounding-box "rectangularize": axis-aligned quads of angled/L-shaped
+  // walls no longer share edges, so spaces stop being closed volumes and surfaces float
+  // apart (confirmed by the exploded render). HAP requires "closed volumes for all spaces
+  // (surfaces connected)". So instead we PRESERVE each real boundary loop and:
+  //   (a) WELD near-coincident vertices across ALL loops to a shared quantized coordinate,
+  //       so two walls that almost meet collapse onto the SAME point -> shared edge restored;
+  //   (b) COLLAPSE collinear/duplicate vertices so an 88-pt loop drops to its true corner
+  //       count WITHOUT moving any corner (kills the memory bomb, keeps the shape).
+  // Both geometries are kept. weldTol is in model length units (feet in Revit gbXML 0.37).
+  if (o.weldVertices){
+    const tol = (typeof o.weldTol==="number" && o.weldTol>0) ? o.weldTol : 0.05; // ~15 mm
+    const q = (v)=>Math.round(v/tol);                 // quantize to tolerance grid
+    const key = (x,y,z)=>q(x)+"|"+q(y)+"|"+q(z);
+    const readPts = (pl)=>HEAL._children(pl,"CartesianPoint").map(cp=>{
       const c=HEAL._children(cp,"Coordinate").map(x=>parseFloat(x.textContent)||0);
-      return [c[0]||0,c[1]||0,c[2]||0];
+      return {cp, xyz:[c[0]||0,c[1]||0,c[2]||0]};
     });
-    const makeCP = (doc,xyz)=>{
-      const cp=doc.createElement("CartesianPoint");
-      xyz.forEach(v=>{const co=doc.createElement("Coordinate");co.textContent=(Math.round(v*1e4)/1e4).toFixed(4);cp.appendChild(co);});
-      return cp;
-    };
-    // bounding quad of a loop on its own plane: use min/max along two in-plane axes
-    const rectify = (doc, pl)=>{
-      const P=pts3(pl); if(P.length<=4) return 0;
-      // plane normal via Newell
-      let nx=0,ny=0,nz=0;
-      for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];
-        nx+=(a[1]-b[1])*(a[2]+b[2]); ny+=(a[2]-b[2])*(a[0]+b[0]); nz+=(a[0]-b[0])*(a[1]+b[1]);}
-      const nl=Math.hypot(nx,ny,nz)||1; const n=[nx/nl,ny/nl,nz/nl];
-      // build in-plane basis u,v
-      let ref=[0,0,1]; if(Math.abs(n[2])>0.9) ref=[1,0,0];
-      let u=[n[1]*ref[2]-n[2]*ref[1], n[2]*ref[0]-n[0]*ref[2], n[0]*ref[1]-n[1]*ref[0]];
-      const ul=Math.hypot(...u)||1; u=u.map(x=>x/ul);
-      let v=[n[1]*u[2]-n[2]*u[1], n[2]*u[0]-n[0]*u[2], n[0]*u[1]-n[1]*u[0]];
-      const o0=P[0];
-      const proj=P.map(p=>{const d=[p[0]-o0[0],p[1]-o0[1],p[2]-o0[2]];
-        return [d[0]*u[0]+d[1]*u[1]+d[2]*u[2], d[0]*v[0]+d[1]*v[1]+d[2]*v[2]];});
-      let minU=Infinity,maxU=-Infinity,minV=Infinity,maxV=-Infinity;
-      proj.forEach(q=>{if(q[0]<minU)minU=q[0];if(q[0]>maxU)maxU=q[0];if(q[1]<minV)minV=q[1];if(q[1]>maxV)maxV=q[1];});
-      const back=(uu,vv)=>[o0[0]+u[0]*uu+v[0]*vv, o0[1]+u[1]*uu+v[1]*vv, o0[2]+u[2]*uu+v[2]*vv];
-      const corners=[back(minU,minV),back(maxU,minV),back(maxU,maxV),back(minU,maxV)];
-      // rebuild loop
-      while(pl.firstChild) pl.removeChild(pl.firstChild);
-      corners.forEach(c=>pl.appendChild(makeCP(doc,c)));
-      return 1;
-    };
-    let fixedS=0,fixedO=0,loops=0;
+
+    // PASS 1: gather every vertex, cluster by tolerance grid, compute cluster centroid.
+    const clusters = new Map(); // key -> {sx,sy,sz,n}
+    const allLoops = [];
     ["Surface","Opening"].forEach(tag=>{
       HEAL._els(doc,tag).forEach(el=>{
         const pg=HEAL._child(el,"PlanarGeometry"); if(!pg) return;
         const pl=HEAL._child(pg,"PolyLoop"); if(!pl) return;
-        if(rectify(doc,pl)){loops++; if(tag==="Surface")fixedS++;else fixedO++;}
+        const pts=readPts(pl);
+        allLoops.push({tag, pl, pts});
+        pts.forEach(p=>{
+          const k=key(...p.xyz);
+          const c=clusters.get(k)||{sx:0,sy:0,sz:0,n:0};
+          c.sx+=p.xyz[0]; c.sy+=p.xyz[1]; c.sz+=p.xyz[2]; c.n++;
+          clusters.set(k,c);
+        });
       });
     });
-    log(`[R11] Rectangularize: reduced ${loops} PolyLoop(s) to 4-corner quads (${fixedS} surfaces, ${fixedO} openings); PlanarGeometry PRESERVED for HAP + viewer`);
-  }
+    const snapOf = (xyz)=>{ const c=clusters.get(key(...xyz)); return c?[c.sx/c.n,c.sy/c.n,c.sz/c.n]:xyz; };
 
+    // helpers for collinear collapse
+    const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+    const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+    const len=(a)=>Math.hypot(a[0],a[1],a[2]);
+    const setCoord=(cp,xyz)=>{
+      const cos=HEAL._children(cp,"Coordinate");
+      for(let i=0;i<3;i++){ if(cos[i]) cos[i].textContent=(Math.round(xyz[i]*1e4)/1e4).toFixed(4); }
+    };
+
+    let welded=0, collapsed=0, touched=0, maxBefore=0, maxAfter=0;
+    allLoops.forEach(L=>{
+      // apply weld: move each vertex to its cluster centroid
+      const snapped = L.pts.map(p=>{ const s=snapOf(p.xyz);
+        if(Math.abs(s[0]-p.xyz[0])>1e-9||Math.abs(s[1]-p.xyz[1])>1e-9||Math.abs(s[2]-p.xyz[2])>1e-9) welded++;
+        return {cp:p.cp, xyz:s}; });
+      const before = snapped.length; if(before>maxBefore) maxBefore=before;
+
+      // drop consecutive duplicates (within tol) and collinear mids
+      const keep = [];
+      for(let i=0;i<snapped.length;i++){
+        const cur=snapped[i].xyz;
+        const prev = keep.length ? keep[keep.length-1].xyz : null;
+        if(prev && len(sub(cur,prev))<tol) continue; // duplicate
+        keep.push(snapped[i]);
+      }
+      // close-loop duplicate (first==last)
+      if(keep.length>1 && len(sub(keep[0].xyz, keep[keep.length-1].xyz))<tol) keep.pop();
+      // collinear removal: remove p[i] if (p[i]-p[i-1]) x (p[i+1]-p[i]) ~ 0
+      let changed=true;
+      while(changed && keep.length>3){
+        changed=false;
+        for(let i=0;i<keep.length;i++){
+          const a=keep[(i-1+keep.length)%keep.length].xyz, b=keep[i].xyz, c=keep[(i+1)%keep.length].xyz;
+          const e1=sub(b,a), e2=sub(c,b);
+          const area=len(cross(e1,e2)); // ~0 when collinear
+          const l1=len(e1), l2=len(e2);
+          if((l1>0&&l2>0) && area < (tol*Math.max(l1,l2))){ keep.splice(i,1); changed=true; break; }
+        }
+      }
+      const after=keep.length; if(after>maxAfter) maxAfter=after;
+
+      if(after!==L.pts.length){
+        touched++;
+        collapsed += (L.pts.length - after);
+        // rebuild PolyLoop children to the kept, welded vertices
+        while(L.pl.firstChild) L.pl.removeChild(L.pl.firstChild);
+        keep.forEach(k=>{ setCoord(k.cp, k.xyz); L.pl.appendChild(k.cp); });
+      } else {
+        // geometry count unchanged but vertices may have been welded -> still write coords back
+        keep.forEach(k=> setCoord(k.cp, k.xyz));
+      }
+    });
+    log(`[R11] WeldVertices(tol=${tol}): welded ${welded} vertex instance(s) to shared points; collapsed ${collapsed} redundant/collinear vertex(es) across ${touched} loop(s); PolyLoop maxPts ${maxBefore}->${maxAfter}; adjacency preserved, both geometries kept`);
+  }
 
   // version tag
   if (o.setVersion){ doc.documentElement.setAttribute("version", o.setVersion); log(`[VER] root version set to ${o.setVersion}`); }
